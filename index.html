@@ -262,6 +262,7 @@ async function bulutBagla() {
   localStorage.setItem('kocaer_fb_url', ham);
   await buluttanCek(true);
 }
+  function raporYaziliyorMu() { const a = document.activeElement; return a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName); }
 async function buluttanCek(zorla) {
   const url = bulutUrlAl();
   if (!url) return;
