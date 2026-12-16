@@ -25,6 +25,8 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #64748b; padding: 6px 8px; text-align: center; vertical-align: middle; }
     th { background: #cbd5e1; color: #0f172a; font-family: 'Arial Black', sans-serif; font-size: 11px; }
+    .akim-tablo td[contenteditable="true"] { background: #fffbeb; outline: 1px dashed #d97706; cursor: text; }
+    .akim-ust-bilgi { background: #e2e8f0; font-weight: 700; text-align: center; }
     .menu-fab { position: fixed; top: 14px; left: 14px; z-index: 1000; background: #0f172a; color: #ffffff; border: 2px solid #94a3b8; border-radius: 8px; padding: 9px 14px; font-family: 'Arial Black', sans-serif; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
     .menu-panel { display: none; position: fixed; top: 56px; left: 14px; z-index: 999; width: 325px; max-height: calc(100vh - 70px); overflow-y: auto; background: #1e293b; color: #ffffff; border: 2px solid #64748b; border-radius: 10px; padding: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
     .menu-panel.acik { display: block; }
@@ -137,7 +139,7 @@
     <div id="akimBilgiNot" style="text-align:center;padding:18px;color:#475569">Görüntülemek istediğiniz ebadı yukarıdaki listeden seçin veya arama yapın.</div>
     <div id="semaTabloAlan" class="tablo-sar" style="display:none"></div>
     <div id="duzListeAlan" class="tablo-sar" style="display:none;margin-top:8px">
-      <table><thead><tr><th>Ebat</th><th>Hadde No</th><th>Giriş</th><th>Çıkış</th><th>Not</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="duzListeGovde"></tbody></table>
+      <div class="tablo-sar"><table id="akimTablo" class="akim-tablo"><thead id="akimTabloBaslik"></thead><tbody id="akimTabloGovde"></tbody></table></div>
     </div>
   </div>
   <div class="kart" id="kartDikTezgah">
@@ -337,21 +339,40 @@ function akimGorunumuCiz() {
     const sayfalar = veri.semalar[aktifEbat];
     semaKontrol.style.display = 'flex'; semaAlan.style.display = 'block'; duzAlan.style.display = 'none'; bilgi.style.display = 'none';
     document.getElementById('semaKartBaslik').textContent = aktifEbat + ' — HADDE YOLLUK AKIM ŞEMASI';
-    document.getElementById('semaSayfaSecici').innerHTML = sayfalar.map((s, i) => `<option value="${i}">${s.ad || ('Sayfa ' + (i + 1))}</option>`).join('');
+    document.getElementById('semaSayfaSecici').innerHTML = sayfalar.map((s, i) => `<option value="${i}">${s.ad || ('Sayfa '+(i+1))}</option>`).join('');
     document.getElementById('semaSayfaSecici').value = aktifSekmeIdx;
     const aktif = sayfalar[aktifSekmeIdx] || sayfalar[0];
-    semaAlan.innerHTML = '<table>' + (aktif.satirlar || []).map((satir, ri) => '<tr>' + satir.map((h, ci) => {
-      const tag = ri <= 2 ? 'th' : 'td';
-      const rozet = ri > 2 && ci === 3 ? stokBilgisiGetir(h) : '';
-      return `<${tag} contenteditable="${yoneticiAcik}" onblur="semaHucreGuncelle(${ri},${ci},this.innerText)">${h || ''}${rozet}</${tag}>`;
-    }).join('') + (ri === 2 ? '<th>DURUM</th>' : ri > 2 ? `<td><button class="btn btn-sari" onclick="semaSatirDurum(${ri},'Hazırlıkta')">Hazırlıkta</button> <button class="btn btn-yesil" onclick="semaSatirDurum(${ri},'Hazırlandı')">Hazırlandı</button></td>` : '') + '</tr>').join('') + '</table>';
+    const rows = aktif.satirlar || [], merges = aktif.merges || [], skip = new Set(), spanMap = {};
+    merges.forEach(m => {
+      if (m.s.r >= rows.length || m.s.c > 11) return;
+      const ec = Math.min(m.e.c, 11), er = Math.min(m.e.r, rows.length - 1);
+      spanMap[`${m.s.r}_${m.s.c}`] = { rs: er - m.s.r + 1, cs: ec - m.s.c + 1 };
+      for (let r = m.s.r; r <= er; r++) for (let c = m.s.c; c <= ec; c++) if (r !== m.s.r || c !== m.s.c) skip.add(`${r}_${c}`);
+    });
+    let html = '<table class="akim-tablo">';
+    rows.forEach((satir, ri) => {
+      if (!satir.some(v => String(v || '').trim() !== '') && ri > 25) return;
+      html += '<tr>';
+      for (let ci = 0; ci <= 11; ci++) {
+        if (skip.has(`${ri}_${ci}`)) continue;
+        const sp = spanMap[`${ri}_${ci}`] || { rs: 1, cs: 1 };
+        const h = satir[ci] !== undefined ? satir[ci] : '';
+        const tag = ri === 2 ? 'th' : 'td';
+        const cls = ri < 2 ? ' class="akim-ust-bilgi"' : '';
+        const rozet = (ri > 2 && ci === 3) ? stokBilgisiGetir(h) : '';
+        const edit = (yoneticiAcik && ri !== 2) ? ` contenteditable="true" onblur="semaHucreGuncelle(${ri},${ci},this.innerText)"` : '';
+        html += `<${tag}${cls} rowspan="${sp.rs}" colspan="${sp.cs}"${edit}>${h}${rozet}</${tag}>`;
+      }
+      html += (ri === 2 ? '<th>DURUM</th>' : (ri > 2 && satir[2] === 'GİRİŞ' ? `<td rowspan="2"><button class="btn btn-sari" onclick="semaSatirDurum(${ri},'Hazırlıkta')">Hazırlıkta</button> <button class="btn btn-yesil" onclick="semaSatirDurum(${ri},'Hazırlandı')">Hazırlandı</button></td>` : (ri < 2 ? '<td class="akim-ust-bilgi"></td>' : ''))) + '</tr>';
+    });
+    semaAlan.innerHTML = html + '</table>';
     return;
   }
   semaKontrol.style.display = 'none'; semaAlan.style.display = 'none';
-  const liste = (veri.akimListesi || []).map((x, i) => ({ ...x, idx: i })).filter(x => (!aktifEbat || anaEbatAdi(x.ebat) === aktifEbat) && (!durumFiltre || x.durum === durumFiltre) && (!ara || JSON.stringify(x).toLowerCase().includes(ara)));
+  const liste = (veri.akimListesi || []).map((x, i) => ({ ...x, idx: i })).filter(x => (!aktifEbat || anaEbatAdi(x.ebat) === aktifEbat) && (!durumFiltre || (x.durum || 'Beklemede') === durumFiltre) && (!ara || JSON.stringify(x).toLowerCase().includes(ara)));
   const acik = Boolean(aktifEbat || durumFiltre || ara);
   bilgi.style.display = acik ? 'none' : 'block'; duzAlan.style.display = acik ? 'block' : 'none';
-  document.getElementById('duzListeGovde').innerHTML = liste.map(x => `<tr><td>${x.ebat||''}</td><td>${x.paso||''}</td><td>${x.giris||''}${stokBilgisiGetir(x.giris)}</td><td>${x.cikis||''}${stokBilgisiGetir(x.cikis)}</td><td>${x.not||''}</td><td><button class="btn btn-sari" onclick="akimDurumDegis(${x.idx},'Hazırlıkta')">Hazırlıkta</button> <button class="btn btn-yesil" onclick="akimDurumDegis(${x.idx},'Hazırlandı')">Hazırlandı</button> <span style="display:block;font-size:11px;margin-top:2px">(${x.durum||'Beklemede'})</span></td><td><button class="btn btn-kirmizi" onclick="akimKayitSil(${x.idx})">Sil</button></td></tr>`).join('');
+  document.getElementById('duzListeGovde').innerHTML = liste.map(x => `<tr><td>${x.ebat||''}</td><td>${x.paso||''}</td><td>${x.giris||''}</td><td>${x.cikis||''}</td><td>${x.not||''}</td><td><span style="padding:3px 7px;border-radius:4px;font-weight:bold;background:${x.durum==='Hazırlandı'?'#bbf7d0':x.durum==='Hazırlıkta'?'#fef08a':'#fecaca'}">${x.durum||'Beklemede'}</span></td><td>${yoneticiAcik?`<button class="btn btn-sari" onclick="akimDurumDegistir(${x.idx},'Hazırlıkta')">Hazırlıkta</button> <button class="btn btn-yesil" onclick="akimDurumDegistir(${x.idx},'Hazırlandı')">Hazırlandı</button>`:''}</td></tr>`).join('');
 }
   function semaHucreGuncelle(ri, ci, val) { if (!yoneticiAcik || !aktifEbat) return; veri.semalar[aktifEbat][aktifSekmeIdx].satirlar[ri][ci] = val.split('\n')[0].trim(); }
 function semaSatirDurum(ri, durum) {
@@ -379,15 +400,19 @@ function akimKayitSil(idx) { if (!kilitKontrol()) return; veri.akimListesi.splic
 function hizliDurumFiltre(d) { durumFiltre = d; document.getElementById('menuPanel').classList.remove('acik'); akimGorunumuCiz(); }
 function tumunuBeklemedeYap() { if (!kilitKontrol()) return; (veri.akimListesi || []).forEach(x => x.durum = 'Beklemede'); tumArayuzuCiz(); akimGorunumuCiz(); bulutaKaydet(); }
 function genelEnvanterAramaYap() { akimGorunumuCiz(); }
-  function excelDosyaIceAktar(ev) {
+function excelDosyaIceAktar(ev) {
   const f = ev.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = e => {
-    const wb = XLSX.read(e.target.result, { type: 'binary' });
+    const wb = XLSX.read(e.target.result, { type: 'binary', cellDates: true });
     const ad = f.name.replace(/\.[^.]+$/, '').toUpperCase();
-    veri.semalar[ad] = wb.SheetNames.map(s => ({ ad: s, satirlar: XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, defval: '' }) }));
+    veri.semalar[ad] = wb.SheetNames.map(s => ({
+      ad: s,
+      satirlar: XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, raw: false, dateNF: 'dd.mm.yyyy', defval: '' }).slice(0, 30),
+      merges: (wb.Sheets[s]['!merges'] || []).map(m => ({ s: m.s, e: m.e }))
+    }));
     aktifEbat = ad; aktifSekmeIdx = 0; tumArayuzuCiz(); akimGorunumuCiz(); bulutaKaydet();
-    alert(ad + ' Excel kitabı (' + wb.SheetNames.length + ' sayfa) eklendi ve buluta kaydedildi!');
+    alert(ad + ' Excel kitabı (' + wb.SheetNames.length + ' sayfa) birebir formatıyla eklendi ve buluta kaydedildi!');
   };
   r.readAsBinaryString(f);
 }
