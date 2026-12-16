@@ -175,7 +175,7 @@
           <input type="text" id="raporHafta" placeholder="Hafta (Örn: 51-2026)" style="width:110px">
         </div>
       </div>
-      <div class="tablo-sar"><table id="raporTablo"><thead><tr><th class="rapor-kirmizi-baslik">KASA VE YOLLUK KALEMİ</th><th class="rapor-kirmizi-baslik">AÇIKLAMA / NOT</th><th class="rapor-kirmizi-baslik" style="width:90px">ADET</th><th class="rapor-kirmizi-baslik" style="width:180px">EBAT</th></tr></thead><tbody id="raporTabloGovde"></tbody></table></div>
+      <div class="tablo-sar"><table id="raporTablo"><thead id="raporTabloBaslik"></thead><tbody id="raporTabloGovde"></tbody></table></div>
       <div style="margin-top:10px">
         <div class="baslik-font" style="text-align:center;background:#e2e8f0;padding:5px;border:1px solid #64748b;border-bottom:none">*** AÇIKLAMALAR / VARDİYA NOTLARI ***</div>
         <textarea id="raporAciklamalar" class="aciklama-kutu" placeholder="Vardiya notlarını yazın (Enter tuşuna basınca otomatik * madde eklenir)..." onfocus="aciklamaIlkMadde()" onkeydown="aciklamaEnterKontrol(event)"></textarea>
@@ -233,12 +233,20 @@
 <script>
   let veri = { akimListesi: [], envanterListesi: [], semalar: {}, dikTezgah: { paso: [], kasa: [] }, personeller: ['Gülçin Erdal', 'Eşref'], raporlar: [], talepler: [] };
 let yoneticiAcik = false, durumFiltre = '', aktifEbat = '', aktifSekmeIdx = 0, dikAktifSekme = 'paso', raporTipi = 'gunluk', duzenlenenRaporId = null;
-const RAPOR_KALEMLERI = [
+const GUNLUK_GRUPLAR = [
+  { baslik: '**ÜRETİME GİRİŞ HAZIRLIK**', kalemler: ['GİRİŞ YOLLUK:', 'ÇIKIŞ YOLLUK:', 'ÇIKIŞ SIYIRICI:'] },
+  { baslik: '**ÜRETİMDEN ÇIKAN BAKIM**', kalemler: ['GİRİŞ YOLLUK:', 'ÇIKIŞ YOLLUK:', 'ÇIKIŞ SIYIRICI:'] },
+  { baslik: '**REKTEFİYE**', kalemler: ['REKTEFİYEYE GİDEN SIYIRICI:', 'REKTEFİYE İÇİN KULAKLARI SÖKÜLEN:', 'YEDEK RAFINDAN KULAK TAKILAN SIYIRICI:', 'REKTEFİYEDEN GELİP KULAK TAKILAN SIYIRICI:'] },
+  { baslik: '**HAZIRLANAN YENİ YOLLUK**', kalemler: ['YENİ YOLLUK/EKİPMAN MONTAJ:', 'KAYNATILAN YOLLUK/EKİPMAN:', 'HAZIRLANAN (KESİLEN) YOLLUK/EKİPMAN:'] },
+  { baslik: '**ATÖLYEYE GİDEN HAM DÖKÜM**', kalemler: ['ATÖLYEDE İŞLEME VERİLEN SIYIRICI:', 'ATÖLYEDE İŞLEME VERİLEN YENİ İMALAT YOLLUK/EKİPMAN:'] }
+];
+const HAFTALIK_KALEMLER = [
   'ÜRETİME HAZIRLANAN GİRİŞ YOLLUK', 'ÜRETİME HAZIRLANAN ÇIKIŞ YOLLUK', 'ÜRETİME HAZIRLANAN ÇIKIŞ SIYIRICI',
-  'ÜRETİMDEN ÇIKAN BAKIM GİRİŞ YOLLUK', 'ÜRETİMDEN ÇIKAN BAKIM ÇIKIŞ YOLLUK', 'ÜRETİMDEN ÇIKAN BAKIM ÇIKIŞ SIYIRICI',
-  'REKTEFİYEYE GİDEN SIYIRICI', 'REKTEFİYE İÇİN KULAKLARI SÖKÜLEN SIYIRICI', 'YEDEK RAFINDAN KULAK TAKILAN SIYIRICI',
-  'YENİ YOLLUK / EKİPMAN MONTAJI', 'KAYNATILAN YOLLUK / EKİPMAN', 'HAZIRLANAN (KESİLEN) YOLLUK / EKİPMAN',
-  'ATÖLYEDE İŞLEME VERİLEN SIYIRICI', 'ATÖLYEDE İŞLEME VERİLEN YENİ İMALAT YOLLUK / EKİPMAN'
+  'ÜRETİMDEN ÇIKAN GİRİŞ YOLLUK BAKIM', 'ÜRETİMDEN ÇIKAN ÇIKIŞ YOLLUK BAKIM', 'ÜRETİMDEN ÇIKAN SIYIRICI BAKIM',
+  'YENİ YOLLUK/EKİPMAN MONTAJ', 'KAYNATILAN YOLLUK/EKİPMAN', 'HAZIRLANAN(KESİLEN) YOLLUK/EKİPMAN',
+  'REKTEFİYE İÇİN KULAKLARI SÖKÜLEN SIYIRICI', 'REKTİFİYEDEN GELİP KULAK TAKILAN SIYIRICI',
+  'YEDEK RAFINDAN KULAK TAKILAN SIYIRICI', 'ATÖLYEYE REKTİFİYEYE GİDEN SIYIRICI',
+  'ATÖLYEDE İŞLEME VERİLEN YENİ İMALAT YOLLUK/EKİPMAN', 'ATÖLYEDE İŞLEME VERİLEN DÖKÜM SIYIRICI'
 ];
 function bulutUrlAl() {
   let u = (document.getElementById('firebaseUrlInput').value || localStorage.getItem('kocaer_fb_url') || '').trim().replace(/\/+$/, '');
@@ -452,21 +460,26 @@ function talepListesiCiz() {
 }
 function raporAc(tip) {
   raporTipi = tip;
-  document.getElementById('raporFormBaslik').textContent = tip === 'gunluk' ? 'GÜNLÜK KASA VE YOLLUK RAPORU' : 'HAFTALIK KASA VE YOLLUK ÖZET RAPORU';
+  document.getElementById('raporFormBaslik').textContent = tip === 'gunluk' ? 'KASA VE YOLLUK — GÜNLÜK VARDİYA RAPORU' : 'KASA VE YOLLUK — HAFTALIK ÖZET RAPORU';
   document.getElementById('btnGunlukSekme').className = tip === 'gunluk' ? 'btn btn-koyu' : 'btn btn-acik';
   document.getElementById('btnHaftalikSekme').className = tip === 'haftalik' ? 'btn btn-koyu' : 'btn btn-acik';
-  bolumeGit('kartRapor'); kayitliRaporlariCiz();
+  raporTabloCiz(); bolumeGit('kartRapor'); kayitliRaporlariCiz();
 }
 function raporTabloCiz() {
-  const ebatlar = [...new Set((veri.akimListesi || []).map(x => anaEbatAdi(x.ebat)).filter(Boolean))];
-  const opt = '<option value="">-</option>' + ebatlar.map(e => `<option value="${e}">${e}</option>`).join('');
-  document.getElementById('raporTabloGovde').innerHTML = RAPOR_KALEMLERI.map((k, i) => `<tr><td style="text-align:left;background:#f8fafc">${k}</td><td><input type="text" id="rNot_${i}" placeholder="Örn." style="width:100%"></td><td><input type="number" id="rAdet_${i}" value="0" style="width:70px;text-align:center"></td><td><select id="rEbat_${i}" style="width:100%">${opt}</select></td></tr>`).join('');
+  const thead = document.getElementById('raporTabloBaslik'), tbody = document.getElementById('raporTabloGovde');
+  if (raporTipi === 'gunluk') {
+    thead.innerHTML = ''; let idx = 0;
+    tbody.innerHTML = GUNLUK_GRUPLAR.map(g => `<tr><th colspan="5" style="background:#cbd5e1;font-size:12px">${g.baslik}</th></tr><tr><th>MALZEME TÜRÜ</th><th>ÜRÜN</th><th style="width:85px">ADET</th><th style="width:120px">BAŞLAMA SAATİ</th><th style="width:120px">BİTİŞ SAATİ</th></tr>` + g.kalemler.map(k => { const i = idx++; return `<tr><td style="text-align:left;background:#f8fafc">${k}</td><td><input type="text" id="rUrun_${i}" style="width:100%"></td><td><input type="number" id="rAdet_${i}" value="0" style="width:70px;text-align:center"></td><td><input type="text" id="rBas_${i}" placeholder="08:40" style="width:100%;text-align:center"></td><td><input type="text" id="rBit_${i}" placeholder="15:30" style="width:100%;text-align:center"></td></tr>`; }).join('')).join('');
+  } else {
+    const hft = document.getElementById('raporHafta').value || '49-2026';
+    thead.innerHTML = `<tr><th style="background:#e2e8f0;font-size:13px">KASA VE YOLLUK</th><th style="background:#65a30d;color:#0f172a;width:150px">HAFTA<br>${hft}</th></tr><tr><th>İŞLEM / MALZEME KALEMİ</th><th>ADET</th></tr>`;
+    tbody.innerHTML = HAFTALIK_KALEMLER.map((k, i) => `<tr><td style="background:#f8fafc">${k}</td><td><input type="text" id="rHaftaAdet_${i}" value="0" style="width:100px;text-align:center"></td></tr>`).join('');
+  }
 }
-function aciklamaIlkMadde() { const t = document.getElementById('raporAciklamalar'); if (!t.value.trim()) t.value = '* '; }
-function aciklamaEnterKontrol(e) { if (e.key === 'Enter') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.substring(0, s) + '\n* ' + t.value.substring(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 3; } }
-function raporYaziliyorMu() { return document.activeElement && document.getElementById('kartRapor').contains(document.activeElement); }
-async function raporKaydet() {
-  const satirlar = RAPOR_KALEMLERI.map((k, i) => ({ kalem: k, not: document.getElementById('rNot_' + i).value, adet: document.getElementById('rAdet_' + i).value, ebat: document.getElementById('rEbat_' + i).value }));
+  async function raporKaydet() {
+  const satirlar = raporTipi === 'gunluk'
+    ? Array.from({ length: 15 }, (_, i) => ({ urun: document.getElementById('rUrun_' + i)?.value || '', adet: document.getElementById('rAdet_' + i)?.value || 0, bas: document.getElementById('rBas_' + i)?.value || '', bit: document.getElementById('rBit_' + i)?.value || '' }))
+    : HAFTALIK_KALEMLER.map((k, i) => ({ kalem: k, adet: document.getElementById('rHaftaAdet_' + i)?.value || '0' }));
   const kayit = { id: duzenlenenRaporId || Date.now(), tip: raporTipi, tarih: document.getElementById('raporTarih').value, vardiya: document.getElementById('raporVardiya').value, elemanlar: document.getElementById('raporElemanlar').value, hafta: document.getElementById('raporHafta').value, aciklama: document.getElementById('raporAciklamalar').value, satirlar };
   if (duzenlenenRaporId) { const idx = veri.raporlar.findIndex(r => r.id === duzenlenenRaporId); if (idx > -1) veri.raporlar[idx] = kayit; } else veri.raporlar.unshift(kayit);
   duzenlenenRaporId = null; kayitliRaporlariCiz(); await bulutaKaydet(); alert('Rapor kaydedildi ve bulut güncellendi!');
@@ -478,7 +491,11 @@ function kayitliRaporlariCiz() {
 function raporYukle(id) {
   const r = (veri.raporlar || []).find(x => x.id === id); if (!r) return;
   duzenlenenRaporId = r.id; document.getElementById('raporTarih').value = r.tarih || ''; document.getElementById('raporVardiya').value = r.vardiya || ''; document.getElementById('raporElemanlar').value = r.elemanlar || ''; document.getElementById('raporHafta').value = r.hafta || ''; document.getElementById('raporAciklamalar').value = r.aciklama || '';
-  (r.satirlar || []).forEach((s, i) => { if (document.getElementById('rNot_' + i)) { document.getElementById('rNot_' + i).value = s.not || ''; document.getElementById('rAdet_' + i).value = s.adet || 0; document.getElementById('rEbat_' + i).value = s.ebat || ''; } });
+  raporTabloCiz();
+  (r.satirlar || []).forEach((s, i) => {
+    if (r.tip === 'gunluk' && document.getElementById('rUrun_' + i)) { document.getElementById('rUrun_' + i).value = s.urun || ''; document.getElementById('rAdet_' + i).value = s.adet || 0; document.getElementById('rBas_' + i).value = s.bas || ''; document.getElementById('rBit_' + i).value = s.bit || ''; }
+    else if (document.getElementById('rHaftaAdet_' + i)) document.getElementById('rHaftaAdet_' + i).value = s.adet || '0';
+  });
 }
 function raporFormTemizle() { duzenlenenRaporId = null; document.getElementById('raporElemanlar').value = ''; document.getElementById('raporAciklamalar').value = ''; raporTabloCiz(); }
 async function raporPngIndir() {
