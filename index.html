@@ -273,19 +273,33 @@ async function buluttanCek(zorla) {
     if (!r.ok) return;
     const gelen = await r.json();
     if (gelen && typeof gelen === 'object') {
-      veri = { ...veri, ...gelen };
+      veri = { ...veri, ...firebaseAnahtarGeriAl(gelen) };
       tumArayuzuCiz();
       document.getElementById('bulutDurumMetin').textContent = 'Bulut Güncel (' + new Date().toLocaleTimeString('tr-TR') + ')';
     }
   } catch (e) {}
+}
+function firebaseAnahtarTemizle(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(firebaseAnahtarTemizle);
+  const yeni = {};
+  for (const [k, v] of Object.entries(obj)) yeni[String(k).replace(/[.#$\[\]\/]/g, '·')] = firebaseAnahtarTemizle(v);
+  return yeni;
+}
+function firebaseAnahtarGeriAl(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(firebaseAnahtarGeriAl);
+  const yeni = {};
+  for (const [k, v] of Object.entries(obj)) yeni[String(k).replace(/·/g, '.')] = firebaseAnahtarGeriAl(v);
+  return yeni;
 }
 async function bulutaKaydet() {
   const url = bulutUrlAl();
   localStorage.setItem('kocaer_yerel_veri', JSON.stringify(veri));
   if (!url) return;
   try {
-    await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) });
-    document.getElementById('bulutDurumMetin').textContent = 'Buluta Kaydedildi (' + new Date().toLocaleTimeString('tr-TR') + ')';
+    const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(firebaseAnahtarTemizle(veri)) });
+    if (r.ok) document.getElementById('bulutDurumMetin').textContent = 'Buluta Kaydedildi (' + new Date().toLocaleTimeString('tr-TR') + ')';
   } catch (e) {}
 }
   function yoneticiAcKapa() {
