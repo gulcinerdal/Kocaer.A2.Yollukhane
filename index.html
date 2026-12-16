@@ -343,7 +343,7 @@ function tumArayuzuCiz() {
   function ebatSecildi() { aktifEbat = document.getElementById('ebatSecici').value; aktifSekmeIdx = 0; akimGorunumuCiz(); }
 function semaSayfaDegisti() { aktifSekmeIdx = Number(document.getElementById('semaSayfaSecici').value); akimGorunumuCiz(); }
 function stokBilgisiGetir(yollukAdi) {
-  const temiz = (yollukAdi || '').toUpperCase().replace(/[^A-Z0-9ÇĞIİÖŞÜ]/g, '');
+  const temiz = String(yollukAdi || '').toUpperCase().replace(/[^A-Z0-9ÇĞIİÖŞÜ]/g, '');
   if (temiz.length < 3) return '';
   const bul = (veri.envanterListesi || []).find(e => (e.ad || '').toUpperCase().replace(/[^A-Z0-9ÇĞIİÖŞÜ]/g, '').includes(temiz));
   return bul ? `<div class="stok-rozet">Envanter Stok: ${bul.adet || 0} | Ortak: ${bul.ortak || 0}</div>` : '';
