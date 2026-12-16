@@ -172,6 +172,7 @@
           </select>
           <select id="raporPersonelSec" onchange="personelEkleRapora()"><option value="">+ Vardiya Elemanı Seç</option></select>
           <input type="text" id="raporElemanlar" placeholder="Vardiya Elemanları (Örn: Gülçin, Eşref)" style="min-width:220px">
+          <button type="button" id="btnOtomatikTopla" class="btn btn-yesil" style="display:none" onclick="haftalikOtomatikTopla()">🔄 Kayıtları Günlük Raporlardan Otomatik Topla</button>
           <input type="text" id="raporHafta" placeholder="Hafta (Örn: 51-2026)" style="width:110px">
         </div>
       </div>
@@ -463,6 +464,7 @@ function raporAc(tip) {
   document.getElementById('raporFormBaslik').textContent = tip === 'gunluk' ? 'KASA VE YOLLUK — GÜNLÜK VARDİYA RAPORU' : 'KASA VE YOLLUK — HAFTALIK ÖZET RAPORU';
   document.getElementById('btnGunlukSekme').className = tip === 'gunluk' ? 'btn btn-koyu' : 'btn btn-acik';
   document.getElementById('btnHaftalikSekme').className = tip === 'haftalik' ? 'btn btn-koyu' : 'btn btn-acik';
+  const otoBtn = document.getElementById('btnOtomatikTopla'); if (otoBtn) otoBtn.style.display = tip === 'haftalik' ? 'inline-block' : 'none';
   raporTabloCiz(); bolumeGit('kartRapor'); kayitliRaporlariCiz();
 }
 function raporTabloCiz() {
@@ -472,11 +474,32 @@ function raporTabloCiz() {
     tbody.innerHTML = GUNLUK_GRUPLAR.map(g => `<tr><th colspan="5" style="background:#cbd5e1;font-size:12px">${g.baslik}</th></tr><tr><th>MALZEME TÜRÜ</th><th>ÜRÜN</th><th style="width:85px">ADET</th><th style="width:120px">BAŞLAMA SAATİ</th><th style="width:120px">BİTİŞ SAATİ</th></tr>` + g.kalemler.map(k => { const i = idx++; return `<tr><td style="text-align:left;background:#f8fafc">${k}</td><td><input type="text" id="rUrun_${i}" style="width:100%"></td><td><input type="number" id="rAdet_${i}" value="0" style="width:70px;text-align:center"></td><td><input type="text" id="rBas_${i}" placeholder="08:40" style="width:100%;text-align:center"></td><td><input type="text" id="rBit_${i}" placeholder="15:30" style="width:100%;text-align:center"></td></tr>`; }).join('')).join('');
   } else {
     const hft = document.getElementById('raporHafta').value || '49-2026';
-    thead.innerHTML = `<tr><th style="background:#e2e8f0;font-size:13px">KASA VE YOLLUK</th><th style="background:#65a30d;color:#0f172a;width:150px">HAFTA<br>${hft}</th></tr><tr><th>İŞLEM / MALZEME KALEMİ</th><th>ADET</th></tr>`;
+    const tumHaftalar = [...new Set([hft, '49-2026', '50-2026', '51-2026', '52-2026', ...(veri.raporlar || []).map(r => r.hafta).filter(Boolean)])];
+    const secenekler = tumHaftalar.map(h => `<option value="${h}" ${h === hft ? 'selected' : ''}>${h}</option>`).join('');
+    thead.innerHTML = `<tr><th style="background:#e2e8f0;font-size:13px">KASA VE YOLLUK</th><th style="background:#65a30d;color:#0f172a;width:165px">HAFTA<br><select id="tabloHaftaSec" onchange="haftaDegistir(this.value)" style="margin-top:4px;font-weight:bold;text-align:center;background:#ecfccb;border:1px solid #3f6212;border-radius:4px;padding:2px 6px">${secenekler}</select></th></tr><tr><th>İŞLEM / MALZEME KALEMİ</th><th>ADET</th></tr>`;
     tbody.innerHTML = HAFTALIK_KALEMLER.map((k, i) => `<tr><td style="background:#f8fafc">${k}</td><td><input type="text" id="rHaftaAdet_${i}" value="0" style="width:100px;text-align:center"></td></tr>`).join('');
   }
 }
-  async function raporKaydet() {
+  function haftaDegistir(secilenHafta) {
+  document.getElementById('raporHafta').value = secilenHafta;
+  const kayit = (veri.raporlar || []).find(r => r.tip === 'haftalik' && r.hafta === secilenHafta);
+  if (kayit) { raporYukle(kayit.id); } else { duzenlenenRaporId = null; raporTabloCiz(); }
+}
+function haftalikOtomatikTopla() {
+  const seciliHafta = document.getElementById('raporHafta').value.trim();
+  if (!seciliHafta) return alert('Önce yukarıdan veya tablodaki yeşil kutudan bir hafta seçin (Örn: 49-2026)!');
+  const gunlukler = (veri.raporlar || []).filter(r => r.tip === 'gunluk' && (r.hafta || '').trim() === seciliHafta);
+  if (!gunlukler.length) return alert(seciliHafta + ' haftasına ait kayıtlı günlük vardiya raporu bulunamadı.');
+  const eslesme = [0, 1, 2, 3, 4, 5, 10, 11, 12, 7, 9, 8, 6, 14, 13];
+  const toplamlar = Array(15).fill(0);
+  gunlukler.forEach(r => (r.satirlar || []).forEach((s, gIdx) => {
+    const hIdx = eslesme.indexOf(gIdx);
+    if (hIdx > -1) toplamlar[hIdx] += Number(s.adet) || 0;
+  }));
+  toplamlar.forEach((t, i) => { const inp = document.getElementById('rHaftaAdet_' + i); if (inp) inp.value = t; });
+  alert(seciliHafta + ' haftasındaki ' + gunlukler.length + ' adet günlük vardiya raporu otomatik toplandı!');
+}
+async function raporKaydet() {
   const satirlar = raporTipi === 'gunluk'
     ? Array.from({ length: 15 }, (_, i) => ({ urun: document.getElementById('rUrun_' + i)?.value || '', adet: document.getElementById('rAdet_' + i)?.value || 0, bas: document.getElementById('rBas_' + i)?.value || '', bit: document.getElementById('rBit_' + i)?.value || '' }))
     : HAFTALIK_KALEMLER.map((k, i) => ({ kalem: k, adet: document.getElementById('rHaftaAdet_' + i)?.value || '0' }));
