@@ -332,6 +332,14 @@ function stokBilgisiGetir(yollukAdi) {
   const bul = (veri.envanterListesi || []).find(e => (e.ad || '').toUpperCase().replace(/[^A-Z0-9ÇĞIİÖŞÜ]/g, '').includes(temiz));
   return bul ? `<div class="stok-rozet">Envanter Stok: ${bul.adet || 0} | Ortak: ${bul.ortak || 0}</div>` : '';
 }
+function excelTarihDuzelt(v) {
+  const s = String(v ?? '').trim();
+  if (/^\d{5}$/.test(s) && Number(s) > 30000 && Number(s) < 60000) {
+    const d = new Date(Math.round((Number(s) - 25569) * 86400 * 1000));
+    return d.toLocaleDateString('tr-TR');
+  }
+  return v ?? '';
+}
 function akimGorunumuCiz() {
   const ara = document.getElementById('genelEnvanterAra').value.toLowerCase().trim();
   const semaKontrol = document.getElementById('semaKontrolBar'), semaAlan = document.getElementById('semaTabloAlan'), duzAlan = document.getElementById('duzListeAlan'), bilgi = document.getElementById('akimBilgiNot');
@@ -342,7 +350,11 @@ function akimGorunumuCiz() {
     document.getElementById('semaSayfaSecici').innerHTML = sayfalar.map((s, i) => `<option value="${i}">${s.ad || ('Sayfa '+(i+1))}</option>`).join('');
     document.getElementById('semaSayfaSecici').value = aktifSekmeIdx;
     const aktif = sayfalar[aktifSekmeIdx] || sayfalar[0];
-    const rows = aktif.satirlar || [], merges = aktif.merges || [], skip = new Set(), spanMap = {};
+    const rows = aktif.satirlar || [], skip = new Set(), spanMap = {};
+    const merges = (aktif.merges && aktif.merges.length) ? aktif.merges : [
+      {s:{r:0,c:0},e:{r:1,c:1}}, {s:{r:0,c:2},e:{r:0,c:10}}, {s:{r:1,c:2},e:{r:1,c:10}}, {s:{r:2,c:2},e:{r:2,c:3}},
+      ...Array.from({length:11},(_,i)=>({s:{r:3+i*2,c:0},e:{r:4+i*2,c:0}})), {s:{r:26,c:0},e:{r:27,c:11}}
+    ];
     merges.forEach(m => {
       if (m.s.r >= rows.length || m.s.c > 11) return;
       const ec = Math.min(m.e.c, 11), er = Math.min(m.e.r, rows.length - 1);
@@ -356,14 +368,13 @@ function akimGorunumuCiz() {
       for (let ci = 0; ci <= 11; ci++) {
         if (skip.has(`${ri}_${ci}`)) continue;
         const sp = spanMap[`${ri}_${ci}`] || { rs: 1, cs: 1 };
-        const h = satir[ci] !== undefined ? satir[ci] : '';
-        const tag = ri === 2 ? 'th' : 'td';
-        const cls = ri < 2 ? ' class="akim-ust-bilgi"' : '';
+        const h = excelTarihDuzelt(satir[ci]);
+        const tag = ri === 2 ? 'th' : 'td', cls = ri < 2 ? ' class="akim-ust-bilgi"' : '';
         const rozet = (ri > 2 && ci === 3) ? stokBilgisiGetir(h) : '';
         const edit = (yoneticiAcik && ri !== 2) ? ` contenteditable="true" onblur="semaHucreGuncelle(${ri},${ci},this.innerText)"` : '';
         html += `<${tag}${cls} rowspan="${sp.rs}" colspan="${sp.cs}"${edit}>${h}${rozet}</${tag}>`;
       }
-      html += (ri === 2 ? '<th>DURUM</th>' : (ri > 2 && satir[2] === 'GİRİŞ' ? `<td rowspan="2"><button class="btn btn-sari" onclick="semaSatirDurum(${ri},'Hazırlıkta')">Hazırlıkta</button> <button class="btn btn-yesil" onclick="semaSatirDurum(${ri},'Hazırlandı')">Hazırlandı</button></td>` : (ri < 2 ? '<td class="akim-ust-bilgi"></td>' : ''))) + '</tr>';
+      html += (ri === 2 ? '<th>DURUM</th>' : (ri > 2 && String(satir[2]||'').trim() === 'GİRİŞ' ? `<td rowspan="2"><button class="btn btn-sari" onclick="semaSatirDurum(${ri},'Hazırlıkta')">Hazırlıkta</button> <button class="btn btn-yesil" onclick="semaSatirDurum(${ri},'Hazırlandı')">Hazırlandı</button></td>` : (ri < 2 ? '<td class="akim-ust-bilgi"></td>' : ''))) + '</tr>';
     });
     semaAlan.innerHTML = html + '</table>';
     return;
