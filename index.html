@@ -198,6 +198,54 @@ table.excel-birebir td {
   font-size: 12px !important;
   padding: 5px 6px !important;
 }
+    /* === GÜNLÜK RAPOR FORMU SON RÖTUŞLAR === */
+#raporTablo {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  table-layout: auto !important;
+  border: 2px solid #0f172a !important;
+}
+
+#raporTablo th,
+#raporTablo td {
+  border: 1.5px solid #334155 !important;
+  padding: 6px 5px !important;
+  font-size: 13px !important;
+  vertical-align: middle !important;
+}
+
+/* Malzeme Türü sütunu: sola yaslı ve en uzun cümleye göre genişlik */
+#raporTablo td:first-child {
+  text-align: left !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+  width: 1% !important;
+  min-width: 190px !important;
+  padding-left: 8px !important;
+}
+
+/* Diğer sütunlar: ortalı ve düzgün */
+#raporTablo td:not(:first-child) {
+  text-align: center !important;
+}
+
+/* Tablo içindeki giriş ve saat seçme kutuları */
+#raporTablo .inp {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border: 1px solid #64748b !important;
+  padding: 4px 3px !important;
+}
+
+/* Açıklamalar / Vardiya Notları: 2-3 tık büyük ve okunaklı */
+#raporAciklamalar {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+  font-weight: 600 !important;
+  border: 2px solid #334155 !important;
+  padding: 10px !important;
+  min-height: 110px !important;
+}
   </style>
 </head>
 <body>
