@@ -1018,10 +1018,11 @@ const geciciSaatler = [];
   const a = document.createElement("a");
   a.download = (dosyaAdi || "Kocaer_A2_Rapor") + ".png";
   a.href = kare.toDataURL("image/png"); a.click();
-}
-  gizlenecekler.forEach(el => {
+      gizlenecekler.forEach(el => {
     el.style.display = el.dataset._eskiDisplay || '';
   });
+}
+
   function saatKutulariniAyarla() {
   document.querySelectorAll('#kartRapor input').forEach(inp => {
     const p = (inp.placeholder || '').trim();
