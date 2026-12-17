@@ -239,7 +239,7 @@ table.excel-birebir td {
 
 /* Açıklamalar / Vardiya Notları: 2-3 tık büyük ve okunaklı */
 #raporAciklamalar {
-  font-size: 16px !important;
+  font-size: 19px !important;
   line-height: 1.5 !important;
   font-weight: 600 !important;
   border: 2px solid #334155 !important;
@@ -978,9 +978,9 @@ function kyElemanPanelAcKapa(elemanListesi, hedefInputId) {
   .replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/\r?\n/g, "<br>");
     gecici.style.cssText =
-      "white-space:pre-wrap;word-break:break-word;font:inherit;" +
-      "line-height:1.5;padding:8px;min-height:90px;background:#fff;" +
-      "color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;";
+      "white-space:pre-wrap;word-break:break-word;font-size:19px;font-weight:600;" +
+      "line-height:1.5;padding:10px;min-height:90px;background:#fff;" +
+      "color:#0f172a;border:2px solid #334155;border-radius:4px;";
     ta.style.display = "none";
     ta.parentNode.insertBefore(gecici, ta);
   }
@@ -993,6 +993,17 @@ const geciciSaatler = [];
     inp.style.display = 'none';
     inp.parentNode.insertBefore(sp, inp);
     geciciSaatler.push([inp, sp]);
+  });
+    const gizlenecekler = [];
+  const ustBar = kaynak.querySelector('#btnGunlukSekme')?.closest('div')?.parentElement;
+  if (ustBar) gizlenecekler.push(ustBar);
+  const altButonlar = kaynak.querySelector('[onclick*="raporFormTemizle"]')?.closest('div');
+  if (altButonlar) gizlenecekler.push(altButonlar);
+  const kayitliAlan = kaynak.querySelector('#kayitliRaporlarAlan');
+  if (kayitliAlan) gizlenecekler.push(kayitliAlan);
+  gizlenecekler.forEach(el => {
+    el.dataset._eskiDisplay = el.style.display;
+    el.style.display = 'none';
   });
   const ham = await html2canvas(kaynak, { scale: 2, backgroundColor: "#fff", useCORS: true });
   if (gecici) { gecici.remove(); ta.style.display = ""; }
@@ -1008,6 +1019,9 @@ const geciciSaatler = [];
   a.download = (dosyaAdi || "Kocaer_A2_Rapor") + ".png";
   a.href = kare.toDataURL("image/png"); a.click();
 }
+  gizlenecekler.forEach(el => {
+    el.style.display = el.dataset._eskiDisplay || '';
+  });
   function saatKutulariniAyarla() {
   document.querySelectorAll('#kartRapor input').forEach(inp => {
     const p = (inp.placeholder || '').trim();
