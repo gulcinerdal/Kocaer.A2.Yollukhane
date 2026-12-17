@@ -246,6 +246,9 @@ table.excel-birebir td {
   padding: 10px !important;
   min-height: 110px !important;
 }
+    #dikPasoSabit table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+#dikPasoSabit td[rowspan="11"],#dikPasoSabit td[rowspan="12"]{width:68%!important;white-space:normal!important}
+#dikPasoSabit td[colspan="9"]{width:32%!important}
   </style>
 </head>
 <body>
@@ -1127,21 +1130,6 @@ for(let i=1;i<=24;i++){let v=i==24?0:i,ic=i>12,r=ic?rI:rD,a=((v%12)*30-90)*Math.
 }else{
 for(let k=0;k<60;k+=5){let a=(k*6-90)*Math.PI/180;let e=document.createElement('div');e.className='ky-kn'+(_kyD===k?' s':'');e.textContent=String(k).padStart(2,'0');e.style.left=(c+rD*Math.cos(a))+'px';e.style.top=(c+rD*Math.sin(a))+'px';e.onclick=()=>{_kyD=k;kyKCiz()};d.appendChild(e)}
 }}
-</script>
-  <script>
-function dikTabloDuzelt(){
-  document.querySelectorAll('table').forEach(t=>{
-    if((t.textContent||'').includes('DİK TEZGAH ÜZERİNDE BULUNAN')){
-      t.style.cssText='width:100%!important;table-layout:fixed!important;border-collapse:collapse!important';
-      t.querySelectorAll('td[rowspan]').forEach(td=>{
-        td.style.setProperty('width','68%','important');
-        const sonraki=td.nextElementSibling;
-        if(sonraki) sonraki.style.setProperty('width','32%','important');
-      });
-    }
-  });
-}
-setInterval(dikTabloDuzelt,800);
 </script>
 </body>
 </html>
