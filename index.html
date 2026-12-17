@@ -75,23 +75,32 @@ table.excel-birebir td {
   width: 100% !important;
   table-layout: auto;
 }
-    /* Dik Tezgah Pasoları: yazı boyutuna dokunmadan çerçeveyi ekrana sığdır */
-#dikPasoSabit {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  box-sizing: border-box;
-}
-#dikPasoSabit table.excel-birebir {
+    /* 2. Adım: Dik Tezgah Pasoları (Sol sarı ~%68, sağ ürün listesi ~%32) */
+#dikPasoSabit table.excel-birebir,
+#ozelTabloAlani table {
+  table-layout: fixed !important;
   width: 100% !important;
-  min-width: 0 !important;
-  table-layout: fixed;
 }
-#dikPasoSabit table.excel-birebir td {
+#dikPasoSabit table.excel-birebir td:first-child,
+#ozelTabloAlani table td:first-child {
+  width: 68% !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 8px 6px !important;
   white-space: normal !important;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  padding: 4px 6px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+#dikPasoSabit table.excel-birebir td:nth-child(2),
+#ozelTabloAlani table td:nth-child(2) {
+  width: 32% !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 5px 4px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  word-break: break-word !important;
 }
     /* === KOCAER KASA VE YOLLUK RAPOR === */
 .ky-rapor-kapsayici {
