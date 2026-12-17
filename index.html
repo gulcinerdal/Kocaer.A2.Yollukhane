@@ -75,14 +75,17 @@ table.excel-birebir td {
   width: 100% !important;
   table-layout: auto;
 }
-    /* 2. Adım: Dik Tezgah Pasoları (Sol sarı ~%68, sağ ürün listesi ~%32) */
+/* 2. Adım: Dik Tezgah Pasoları (Sol sarı ~%68, sağ ürün listesi ~%32) */
 #dikPasoSabit table.excel-birebir,
 #ozelTabloAlani table {
   table-layout: fixed !important;
   width: 100% !important;
 }
-#dikPasoSabit table.excel-birebir td:first-child,
-#ozelTabloAlani table td:first-child {
+#dikPasoSabit col, #ozelTabloAlani col {
+  width: auto !important;
+}
+#dikPasoSabit table.excel-birebir td[rowspan],
+#ozelTabloAlani table td[rowspan] {
   width: 68% !important;
   min-width: 0 !important;
   font-size: 13px !important;
@@ -92,8 +95,8 @@ table.excel-birebir td {
   text-align: center !important;
   vertical-align: middle !important;
 }
-#dikPasoSabit table.excel-birebir td:nth-child(2),
-#ozelTabloAlani table td:nth-child(2) {
+#dikPasoSabit table.excel-birebir td:not([rowspan]),
+#ozelTabloAlani table td:not([rowspan]) {
   width: 32% !important;
   font-size: 11px !important;
   font-weight: 700 !important;
