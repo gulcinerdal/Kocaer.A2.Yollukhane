@@ -448,7 +448,15 @@ table.excel-birebir td {
           <input type="text" id="raporHafta" placeholder="Hafta (Örn: 51-2026)" style="width:110px">
         </div>
       </div>
-      <div class="tablo-sar"><table id="raporTablo"><thead id="raporTabloBaslik"></thead><tbody id="raporTabloGovde"></tbody></table></div>
+      <div class="tablo-sar"><table id="raporTablo"><thead id="raporTabloBaslik">
+  <tr>
+    <th style="width:36%">MALZEME TÜRÜ</th>
+    <th style="width:18%">ÜRÜN / EBAT</th>
+    <th style="width:12%">ADET</th>
+    <th style="width:17%">BAŞLAMA SAATİ</th>
+    <th style="width:17%">BİTİŞ SAATİ</th>
+  </tr>
+</thead><tbody id="raporTabloGovde"></tbody></table></div>
       <div style="margin-top:10px">
         <div class="baslik-font" style="text-align:center;background:#e2e8f0;padding:5px;border:1px solid #64748b;border-bottom:none">*** AÇIKLAMALAR / VARDİYA NOTLARI ***</div>
         <textarea id="raporAciklamalar" class="aciklama-kutu" placeholder="Vardiya notlarını yazın (Enter tuşuna basınca otomatik * madde eklenir)"></textarea>
@@ -966,22 +974,34 @@ const geciciSaatler = [];
 }
 document.addEventListener('DOMContentLoaded', saatKutulariniAyarla);
 
-  /* 3. Adım: Boş --:-- görünen ve dokununca Android saat çarkı açan kutular */
-function kySaatCarkBagla() {
-  document.querySelectorAll('#kartRapor input').forEach(inp => {
-    const p = (inp.placeholder || '').trim();
-    const t = (inp.type || '').toLowerCase();
-    if (t === 'time' || p === '--:--' || p === '08:40' || p === '15:30') {
-      inp.type = 'time';
-      inp.setAttribute('inputmode', 'none');
-      inp.style.minWidth = '72px';
-      inp.style.textAlign = 'center';
-      inp.addEventListener('click', () => {
-        if (typeof inp.showPicker === 'function') inp.showPicker();
-      });
+  /* Eski sürümdeki gibi sağında v işareti olan 15 dk aralıklı saat seçici */
+function saatSecenekleri() {
+  let s = '<option value="">--</option>';
+  for (let h = 0; h < 24; h++) {
+    for (let m of ['00', '15', '30', '45']) {
+      let t = String(h).padStart(2, '0') + ':' + m;
+      s += `<option value="${t}">${t}</option>`;
     }
+  }
+  return s;
+}
+
+function kySaatSelectUygula() {
+  const secenekler = saatSecenekleri();
+  document.querySelectorAll('#kartRapor input').forEach(inp => {
+    const t = (inp.type || '').toLowerCase();
+    const p = (inp.placeholder || '').trim();
+    if (t !== 'time' && p !== '--:--' && p !== '08:40' && p !== '15:30') return;
+    const sel = document.createElement('select');
+    if (inp.id) sel.id = inp.id;
+    sel.className = inp.className;
+    sel.style.cssText = 'width:100%;min-width:64px;padding:4px 2px;text-align:center;';
+    sel.innerHTML = secenekler;
+    sel.value = inp.value || '';
+    inp.replaceWith(sel);
   });
 }
+document.addEventListener('DOMContentLoaded', kySaatSelectUygula);
 document.addEventListener('DOMContentLoaded', kySaatCarkBagla);
   /* 4. Adım: Son kaydedilen raporu hafızaya al ve Güncelle deyince geri yükle */
 function kyFormDurumKaydet() {
