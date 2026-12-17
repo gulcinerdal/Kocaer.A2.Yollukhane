@@ -891,9 +891,19 @@ function kyElemanPanelAcKapa(elemanListesi, hedefInputId) {
     ta.style.display = "none";
     ta.parentNode.insertBefore(gecici, ta);
   }
-
+    
+const geciciSaatler = [];
+  kaynak.querySelectorAll('input[type="time"]').forEach(inp => {
+    const sp = document.createElement('span');
+    sp.textContent = inp.value ? inp.value : '--:--';
+    sp.style.cssText = 'display:inline-block;min-width:60px;text-align:center;font-size:12px;';
+    inp.style.display = 'none';
+    inp.parentNode.insertBefore(sp, inp);
+    geciciSaatler.push([inp, sp]);
+  });
   const ham = await html2canvas(kaynak, { scale: 2, backgroundColor: "#fff", useCORS: true });
   if (gecici) { gecici.remove(); ta.style.display = ""; }
+    geciciSaatler.forEach(([inp, sp]) => { sp.remove(); inp.style.display = ''; });
 
   const kenar = Math.max(ham.width, ham.height) + 80;
   const kare = document.createElement("canvas");
@@ -905,6 +915,23 @@ function kyElemanPanelAcKapa(elemanListesi, hedefInputId) {
   a.download = (dosyaAdi || "Kocaer_A2_Rapor") + ".png";
   a.href = kare.toDataURL("image/png"); a.click();
 }
+  function saatKutulariniAyarla() {
+  document.querySelectorAll('#kartRapor input').forEach(inp => {
+    const t = (inp.type || '').toLowerCase();
+    const ipucu = (inp.id + ' ' + inp.name + ' ' + (inp.placeholder || '')).toLowerCase();
+    const saatMi = t === 'time' || ipucu.includes('saat') || ipucu.includes('bas') || ipucu.includes('bit');
+    if (!saatMi) return;
+    inp.type = 'time';
+    inp.classList.add('bos-saat');
+    if (!inp.dataset.hazir) {
+      inp.dataset.hazir = '1';
+      inp.value = '';
+      inp.addEventListener('click', () => { if (inp.showPicker) inp.showPicker(); });
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', saatKutulariniAyarla);
+  
 </script>
 </body>
 </html>
