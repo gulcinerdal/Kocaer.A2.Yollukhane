@@ -917,16 +917,17 @@ const geciciSaatler = [];
 }
   function saatKutulariniAyarla() {
   document.querySelectorAll('#kartRapor input').forEach(inp => {
-    const t = (inp.type || '').toLowerCase();
-    const ipucu = (inp.id + ' ' + inp.name + ' ' + (inp.placeholder || '')).toLowerCase();
-    const saatMi = t === 'time' || ipucu.includes('saat') || ipucu.includes('bas') || ipucu.includes('bit');
-    if (!saatMi) return;
-    inp.type = 'time';
-    inp.classList.add('bos-saat');
-    if (!inp.dataset.hazir) {
-      inp.dataset.hazir = '1';
-      inp.value = '';
-      inp.addEventListener('click', () => { if (inp.showPicker) inp.showPicker(); });
+    const p = (inp.placeholder || '').trim();
+    const v = (inp.value || '').trim();
+    if (p === '08:40' || p === '15:30' || v === '08:40' || v === '15:30' || inp.type === 'time') {
+      inp.type = 'time';
+      inp.placeholder = '--:--';
+      if (v === '08:40' || v === '15:30') inp.value = '';
+      inp.classList.add('bos-saat');
+      if (!inp.dataset.hazir) {
+        inp.dataset.hazir = '1';
+        inp.addEventListener('click', () => { if (inp.showPicker) inp.showPicker(); });
+      }
     }
   });
 }
