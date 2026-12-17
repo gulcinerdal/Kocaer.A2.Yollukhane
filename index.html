@@ -852,7 +852,7 @@ function raporTabloCiz() {
   if (raporTipi === 'gunluk') {
     thead.innerHTML = '<tr><th style="width:36%">MALZEME TÜRÜ</th><th style="width:18%">ÜRÜN / EBAT</th><th style="width:12%">ADET</th><th style="width:17%">BAŞLAMA SAATİ</th><th style="width:17%">BİTİŞ SAATİ</th></tr>';
     let idx = 0;
-    tbody.innerHTML = GUNLUK_GRUPLAR.map(g => `<tr><th colspan="5" style="background:#cbd5e1;font-size:12px">${g.baslik}</th></tr>` + g.kalemler.map(k => { const i = idx++; return `<tr><td style="font-weight:700">${k}</td><td><input id="rp_u_${i}" class="inp" placeholder="Örn"></td><td><input type="number" id="rp_a_${i}" class="inp" value="0" min="0"></td><td><select id="rp_bs_${i}" class="inp">${saatSecenekleri()}</select></td><td><select id="rp_bt_${i}" class="inp">${saatSecenekleri()}</select></td></tr>`; }).join('')).join('');
+    tbody.innerHTML = GUNLUK_GRUPLAR.map(g => `<tr><th colspan="5" style="background:#cbd5e1;font-size:12px">${g.baslik}</th></tr>` + g.kalemler.map(k => { const i = idx++; return `<tr><td style="font-weight:700">${k}</td><td><input id="rp_u_${i}" class="inp" placeholder="Örn"></td><td><input type="number" id="rp_a_${i}" class="inp" value="0" min="0"></td><td><input type="text" readonly id="rp_bs_${i}" class="inp ky-saat-inp" placeholder="--:--" onclick="kyKadranAc(this)"></td><td><input type="text" readonly id="rp_bt_${i}" class="inp ky-saat-inp" placeholder="--:--" onclick="kyKadranAc(this)"></td></tr>`; }).join('')).join('');
   } else {
     const hft = document.getElementById('raporHafta').value || '49-2026';
     const tumHaftalar = [...new Set([hft, '49-2026', '50-2026', '51-2026', '52-2026', ...(veri.raporlar || []).map(r => r.hafta).filter(Boolean)])];
@@ -1092,6 +1092,41 @@ function kyFormDurumKaydet() {
   });
   if (typeof kySaatCarkBagla === 'function') kySaatCarkBagla();
 }
+</script>
+  <style>
+.ky-saat-inp{text-align:center!important;cursor:pointer!important;background:#fff!important;font-weight:700!important}
+#kyKM{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:center;justify-content:center;font-family:sans-serif}
+.ky-kk{background:#2b2b2e;color:#fff;border-radius:18px;width:280px;padding:16px;user-select:none}
+.ky-ke{font-size:38px;font-weight:700;text-align:center;margin-bottom:10px}
+.ky-ke span{cursor:pointer;padding:2px 6px;border-radius:8px;opacity:.5}
+.ky-ke span.a{opacity:1;background:#3f3f46;color:#93c5fd}
+.ky-kd{position:relative;width:220px;height:220px;border-radius:50%;background:#3f3f46;margin:0 auto 10px}
+.ky-kn{position:absolute;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;font-size:13px;font-weight:600;cursor:pointer;transform:translate(-50%,-50%)}
+.ky-kn.i{font-size:11px;color:#cbd5e1;width:24px;height:24px;line-height:24px}
+.ky-kn.s{background:#60a5fa;color:#0f172a!important;font-weight:800}
+.ky-ka{position:absolute;left:50%;top:50%;height:2px;background:#60a5fa;transform-origin:0 50%;pointer-events:none}
+.ky-kb{background:none;border:none;color:#93c5fd;font-size:14px;font-weight:700;padding:6px 10px;cursor:pointer}
+</style>
+<div id="kyKM" onclick="if(event.target===this)kyKK()"><div class="ky-kk"><div class="ky-ke"><span id="kyKS" class="a" onclick="kyKMd('s')">09</span>:<span id="kyKD" onclick="kyKMd('d')">00</span></div><div class="ky-kd" id="kyKC"></div><div style="display:flex;justify-content:space-between"><button type="button" class="ky-kb" onclick="if(_kyI)_kyI.value='';kyKK()">Temizle</button><div><button type="button" class="ky-kb" onclick="kyKK()">İptal</button><button type="button" class="ky-kb" onclick="if(_kyI)_kyI.value=String(_kyS).padStart(2,'0')+':'+String(_kyD).padStart(2,'0');kyKK()">Ayarla</button></div></div></div></div>
+<script>
+let _kyI=null,_kyM='s',_kyS=9,_kyD=0;
+function kyKadranAc(inp){_kyI=inp;const m=(inp.value||'').match(/^(\d{2}):(\d{2})$/);_kyS=m?+m[1]:9;_kyD=m?+m[2]:0;_kyM='s';document.getElementById('kyKM').style.display='flex';kyKCiz()}
+function kyKK(){document.getElementById('kyKM').style.display='none';_kyI=null}
+function kyKMd(m){_kyM=m;kyKCiz()}
+function kyKCiz(){
+document.getElementById('kyKS').textContent=String(_kyS).padStart(2,'0');
+document.getElementById('kyKD').textContent=String(_kyD).padStart(2,'0');
+document.getElementById('kyKS').classList.toggle('a',_kyM==='s');
+document.getElementById('kyKD').classList.toggle('a',_kyM==='d');
+const d=document.getElementById('kyKC');d.innerHTML='';const rD=90,rI=58,c=110;
+let aci=_kyM==='s'?((_kyS%12)*30-90)*Math.PI/180:(_kyD*6-90)*Math.PI/180;
+let u=_kyM==='s'?(_kyS>=1&&_kyS<=12?rD:rI):rD;
+d.innerHTML=`<div class="ky-ka" style="width:${u}px;transform:translateY(-50%) rotate(${aci}rad)"></div>`;
+if(_kyM==='s'){
+for(let i=1;i<=24;i++){let v=i==24?0:i,ic=i>12,r=ic?rI:rD,a=((v%12)*30-90)*Math.PI/180;let e=document.createElement('div');e.className='ky-kn'+(ic?' i':'')+(_kyS===v?' s':'');e.textContent=v===0?'00':v;e.style.left=(c+r*Math.cos(a))+'px';e.style.top=(c+r*Math.sin(a))+'px';e.onclick=()=>{_kyS=v;_kyM='d';kyKCiz()};d.appendChild(e)}
+}else{
+for(let k=0;k<60;k+=5){let a=(k*6-90)*Math.PI/180;let e=document.createElement('div');e.className='ky-kn'+(_kyD===k?' s':'');e.textContent=String(k).padStart(2,'0');e.style.left=(c+rD*Math.cos(a))+'px';e.style.top=(c+rD*Math.sin(a))+'px';e.onclick=()=>{_kyD=k;kyKCiz()};d.appendChild(e)}
+}}
 </script>
 </body>
 </html>
