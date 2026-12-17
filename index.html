@@ -230,6 +230,66 @@ table.excel-birebir td {
 <meta name="apple-mobile-web-app-title" content="Kocaer A2">
 <link rel="manifest" href='data:application/manifest+json,{"name":"Kocaer A2 Rapor","short_name":"Kocaer A2","display":"standalone","start_url":".","background_color":"#0f172a","theme_color":"#0f172a"}'>
 </head>
+  <style>
+/* 1. Dik Tezgah Pasoları: Sarı dikey başlıkları genişlet, yazıyı çerçeveye sığdır */
+#dikPasoSabit table.excel-birebir { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+#dikPasoSabit td[rowspan="67"] { width: 4% !important; }
+#dikPasoSabit td[rowspan="11"],
+#dikPasoSabit td[rowspan="12"] { width: 34% !important; font-size: 13px !important; line-height: 1.25 !important; white-space: normal !important; word-break: break-word !important; padding: 6px !important; }
+#dikPasoSabit td[colspan="9"] { width: 62% !important; }
+
+/* 3. Günlük Rapor Formu: Telefonda sütunlar kesilmesin, yatay kaydırma yerine temiz sığsın */
+#kartRapor .tablo-sar { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+#kartRapor table { width: 100% !important; min-width: 720px !important; }
+#kartRapor input.inp { font-size: 13px !important; padding: 6px !important; }
+</style>
+<script>
+/* 2. Telefondan PNG İndirme: 4. resimdeki gibi yatay, kesilmemiş, tüm sütunlar ve başlıklar tam çıkan çıktı */
+window.kyRaporKarePngIndir = async function(id, ad) {
+  const k = document.getElementById(id);
+  if (!k || typeof html2canvas === 'undefined') return;
+
+  const gizle = [];
+  const u = k.querySelector('#btnGunlukSekme')?.closest('div')?.parentElement; if (u) gizle.push(u);
+  const a = k.querySelector('[onclick*="raporFormTemizle"]')?.closest('div'); if (a) gizle.push(a);
+  const r = k.querySelector('#kayitliRaporlarAlan'); if (r) gizle.push(r);
+  gizle.forEach(e => { e.dataset._d = e.style.display; e.style.display = 'none'; });
+
+  const _w = k.style.width, _mw = k.style.maxWidth;
+  k.style.width = '1100px'; k.style.maxWidth = 'none';
+
+  const ta = k.querySelector('.aciklama-kutu');
+  let g = null;
+  if (ta) {
+    g = document.createElement('div');
+    g.innerHTML = (ta.value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\r?\n/g, '<br>');
+    g.style.cssText = 'white-space:pre-wrap;word-break:break-word;font-size:16px;font-weight:600;line-height:1.45;padding:10px;min-height:90px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;';
+    ta.style.display = 'none';
+    ta.parentNode.insertBefore(g, ta);
+  }
+
+  const ham = await html2canvas(k, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 1280 });
+
+  if (g) { g.remove(); ta.style.display = ''; }
+  k.style.width = _w; k.style.maxWidth = _mw;
+  gizle.forEach(e => { e.style.display = e.dataset._d || ''; });
+
+  /* 4. resimdeki gibi yatay (kare olmayan) tam rapor tuvali */
+  const pad = 24;
+  const tuval = document.createElement('canvas');
+  tuval.width = ham.width + pad * 2;
+  tuval.height = ham.height + pad * 2;
+  const ctx = tuval.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, tuval.width, tuval.height);
+  ctx.drawImage(ham, pad, pad);
+
+  const lnk = document.createElement('a');
+  lnk.download = (ad || 'Kocaer_A2_Gunluk_Rapor') + '.png';
+  lnk.href = tuval.toDataURL('image/png');
+  lnk.click();
+};
+</script>
 <body>
   <button class="menu-fab" onclick="menuAcKapa()">☰ MENÜ</button>
 <div id="menuPanel" class="menu-panel">
