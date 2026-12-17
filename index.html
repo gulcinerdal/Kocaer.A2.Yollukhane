@@ -75,36 +75,9 @@ table.excel-birebir td {
   width: 100% !important;
   table-layout: auto;
 }
-/* 2. Adım: Dik Tezgah Pasoları (Sol sarı ~%68, sağ ürün listesi ~%32) */
-#dikPasoSabit table.excel-birebir,
-#ozelTabloAlani table {
-  table-layout: fixed !important;
-  width: 100% !important;
-}
-#dikPasoSabit col, #ozelTabloAlani col {
-  width: auto !important;
-}
-#dikPasoSabit table.excel-birebir td[rowspan],
-#ozelTabloAlani table td[rowspan] {
-  width: 68% !important;
-  min-width: 0 !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  padding: 8px 6px !important;
-  white-space: normal !important;
-  text-align: center !important;
-  vertical-align: middle !important;
-}
-#dikPasoSabit table.excel-birebir td:not([rowspan]),
-#ozelTabloAlani table td:not([rowspan]) {
-  width: 32% !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  padding: 5px 4px !important;
-  text-align: center !important;
-  vertical-align: middle !important;
-  word-break: break-word !important;
-}
+#dikPasoSabit table.excel-birebir{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+#dikPasoSabit td[rowspan="11"],#dikPasoSabit td[rowspan="12"]{width:68%!important;white-space:normal!important}
+#dikPasoSabit td[colspan="9"]{width:32%!important}
     /* === KOCAER KASA VE YOLLUK RAPOR === */
 .ky-rapor-kapsayici {
   background: #fff;
@@ -246,10 +219,16 @@ table.excel-birebir td {
   padding: 10px !important;
   min-height: 110px !important;
 }
-    #dikPasoSabit table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+#dikPasoSabit table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
 #dikPasoSabit td[rowspan="11"],#dikPasoSabit td[rowspan="12"]{width:68%!important;white-space:normal!important}
 #dikPasoSabit td[colspan="9"]{width:32%!important}
   </style>
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kocaer A2">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Kocaer A2 Rapor","short_name":"Kocaer A2","display":"standalone","start_url":".","background_color":"#0f172a","theme_color":"#0f172a"}'>
 </head>
 <body>
   <button class="menu-fab" onclick="menuAcKapa()">☰ MENÜ</button>
@@ -330,6 +309,7 @@ table.excel-birebir td {
       <button class="btn btn-sari" onclick="hizliDurumFiltre('Hazırlıkta')">Hazırlıkta</button>
       <button class="btn btn-kirmizi" onclick="hizliDurumFiltre('Beklemede')">Beklemede</button>
       <button class="btn btn-acik" onclick="tumunuBeklemedeYap()">Tümünü Beklemede Yap</button>
+      <button type="button" onclick="uygulamaYukle()" style="width:100%;padding:12px;margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:15px;font-weight:700;text-align:left;cursor:pointer">📲 iOS / Android Telefona Yükle</button>
     </div>
     <div id="semaKontrolBar" style="display:none;background:#e2e8f0;padding:8px;border-radius:6px;margin-bottom:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div class="baslik-font" id="semaKartBaslik" style="font-size:13px">YOLLUK AKIM ŞEMASI</div>
@@ -1130,6 +1110,19 @@ for(let i=1;i<=24;i++){let v=i==24?0:i,ic=i>12,r=ic?rI:rD,a=((v%12)*30-90)*Math.
 }else{
 for(let k=0;k<60;k+=5){let a=(k*6-90)*Math.PI/180;let e=document.createElement('div');e.className='ky-kn'+(_kyD===k?' s':'');e.textContent=String(k).padStart(2,'0');e.style.left=(c+rD*Math.cos(a))+'px';e.style.top=(c+rD*Math.sin(a))+'px';e.onclick=()=>{_kyD=k;kyKCiz()};d.appendChild(e)}
 }}
+</script>
+  <script>
+let _dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dp=e});
+function uygulamaYukle(){
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!window.MSStream;
+  if(_dp){_dp.prompt();_dp.userChoice.finally(()=>{_dp=null});return;}
+  if(ios){
+    alert("iPhone Kurulum (Tam Ekran):\n1. Safari'de aç.\n2. Alttaki Paylaş (↑) simgesine bas.\n3. 'Ana Ekrana Ekle' → Ekle de.");
+  }else{
+    alert("Android Kurulum:\n1. Sağ üstteki üç nokta (⋮) menüsüne bas.\n2. 'Uygulamayı yükle' veya 'Ana ekrana ekle'ye bas.");
+  }
+}
 </script>
 </body>
 </html>
