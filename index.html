@@ -802,6 +802,89 @@ window.addEventListener('DOMContentLoaded', () => {
   const yerel = localStorage.getItem('kocaer_yerel_veri'); if (yerel) try { veri = { ...veri, ...JSON.parse(yerel) }; } catch (e) {}
   tumArayuzuCiz(); buluttanCek(true); setInterval(() => buluttanCek(false), 30000);
 });
+  // Native saat seçici (hem çark hem klavye)
+function kySaatInputHtml(id, deger) {
+  return `<input type="time" id="${id}" value="${deger || ""}">`;
+}
+
+// Adet alanı: 0 sabit kalmasın, yazınca değişsin
+function kyAdetInputHtml(id, deger) {
+  const v = (deger === 0 || deger === "0" || deger == null) ? "" : deger;
+  return `<input type="number" id="${id}" min="0" value="${v}" placeholder="0">`;
+}
+
+// Yeşil tikli çoklu vardiya elemanı seçici
+function kyElemanPanelAcKapa(elemanListesi, hedefInputId) {
+  const panel = document.getElementById("kyElemanPanel");
+  const listeEl = document.getElementById("kyElemanListe");
+  const hedef = document.getElementById(hedefInputId);
+  if (!panel || !listeEl || !hedef) return;
+  if (panel.style.display === "block") { panel.style.display = "none"; return; }
+  const mevcut = hedef.value.split(",").map(s => s.trim()).filter(Boolean);
+  listeEl.innerHTML = "";
+  elemanListesi.forEach(isim => {
+    const secili = mevcut.includes(isim);
+    const lbl = document.createElement("label");
+    lbl.className = "ky-eleman-item" + (secili ? " secili" : "");
+    lbl.innerHTML = `<input type="checkbox" value="${isim}" ${secili ? "checked" : ""}><span>${isim}</span>`;
+    lbl.querySelector("input").addEventListener("change", function() {
+      lbl.classList.toggle("secili", this.checked);
+      const secilenler = Array.from(listeEl.querySelectorAll("input:checked")).map(i => i.value);
+      hedef.value = secilenler.join(", ");
+    });
+    listeEl.appendChild(lbl);
+  });
+  panel.style.display = "block";
+}
+  document.addEventListener("DOMContentLoaded", () => {
+  const kutu = document.querySelector(".aciklama-kutu");
+  if (!kutu) return;
+
+  kutu.addEventListener("focus", () => {
+    if (!kutu.value.trim()) kutu.value = "** ";
+  });
+
+  kutu.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const pos = kutu.selectionStart;
+      const once = kutu.value.slice(0, pos);
+      const sonra = kutu.value.slice(kutu.selectionEnd);
+      kutu.value = once + "\n** " + sonra;
+      kutu.selectionStart = kutu.selectionEnd = pos + 4;
+    }
+  });
+});
+  async function kyRaporKarePngIndir(elementId, dosyaAdi) {
+  const kaynak = document.getElementById(elementId);
+  if (!kaynak || typeof html2canvas === "undefined") return;
+
+  const ta = kaynak.querySelector(".aciklama-kutu");
+  let gecici = null;
+  if (ta) {
+    gecici = document.createElement("div");
+    gecici.textContent = ta.value || "";
+    gecici.style.cssText =
+      "white-space:pre-wrap;word-break:break-word;font:inherit;" +
+      "line-height:1.5;padding:8px;min-height:90px;background:#fff;" +
+      "color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;";
+    ta.style.display = "none";
+    ta.parentNode.insertBefore(gecici, ta);
+  }
+
+  const ham = await html2canvas(kaynak, { scale: 2, backgroundColor: "#fff", useCORS: true });
+  if (gecici) { gecici.remove(); ta.style.display = ""; }
+
+  const kenar = Math.max(ham.width, ham.height) + 80;
+  const kare = document.createElement("canvas");
+  kare.width = kenar; kare.height = kenar;
+  const ctx = kare.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, kenar, kenar);
+  ctx.drawImage(ham, (kenar - ham.width) / 2, (kenar - ham.height) / 2);
+  const a = document.createElement("a");
+  a.download = (dosyaAdi || "Kocaer_A2_Rapor") + ".png";
+  a.href = kare.toDataURL("image/png"); a.click();
+}
 </script>
 </body>
 </html>
