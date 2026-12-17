@@ -162,6 +162,30 @@ table.excel-birebir td {
 }
 .ky-eleman-item input { accent-color: #16a34a; width: 16px; height: 16px; }
 .ky-eleman-item.secili { background: #dcfce7; border-color: #16a34a; font-weight: 700; }
+    /* 1. Adım: Rapor başlıkları bordo kırmızı, grup satırları açık pembe */
+#kartRapor table th {
+  background: #b91c1c !important;
+  color: #ffffff !important;
+  border-color: #991b1b !important;
+}
+#kartRapor tr.ky-grup-satir td,
+#kartRapor td[colspan] {
+  background: #fce7e7 !important;
+  color: #991b1b !important;
+  font-weight: 700 !important;
+}
+    /* 2. Adım: Dik Tezgah Pasoları mobil oranları */
+#dikPasoSabit table.excel-birebir td:first-child {
+  width: 24% !important;
+  min-width: 68px !important;
+  font-size: 11px !important;
+  padding: 6px 4px !important;
+}
+#dikPasoSabit table.excel-birebir td:nth-child(2) {
+  width: 76% !important;
+  font-size: 12px !important;
+  padding: 5px 6px !important;
+}
   </style>
 </head>
 <body>
@@ -422,7 +446,7 @@ table.excel-birebir td {
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn btn-yesil" onclick="raporKaydet()">💾 Raporu Kaydet / Güncelle</button>
+      <button class="btn btn-yesil" onclick="raporKaydet(); kyFormDurumKaydet();">💾 Raporu Kaydet / Güncelle</button>
       <button class="btn btn-mavi" onclick="kyRaporKarePngIndir('kartRapor', 'Gunluk_Rapor')">WhatsApp PNG İndir</button>
       <button class="btn btn-koyu" onclick="raporFormTemizle()">🧹 Formu Temizle</button>
     </div>
@@ -932,7 +956,47 @@ const geciciSaatler = [];
   });
 }
 document.addEventListener('DOMContentLoaded', saatKutulariniAyarla);
-  
+
+  /* 3. Adım: Boş --:-- görünen ve dokununca Android saat çarkı açan kutular */
+function kySaatCarkBagla() {
+  document.querySelectorAll('#kartRapor input').forEach(inp => {
+    const p = (inp.placeholder || '').trim();
+    const t = (inp.type || '').toLowerCase();
+    if (t === 'time' || p === '--:--' || p === '08:40' || p === '15:30') {
+      inp.type = 'time';
+      inp.setAttribute('inputmode', 'none');
+      inp.style.minWidth = '72px';
+      inp.style.textAlign = 'center';
+      inp.addEventListener('click', () => {
+        if (typeof inp.showPicker === 'function') inp.showPicker();
+      });
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', kySaatCarkBagla);
+  /* 4. Adım: Son kaydedilen raporu hafızaya al ve Güncelle deyince geri yükle */
+function kyFormDurumKaydet() {
+  const veri = [];
+  document.querySelectorAll('#kartRapor input, #kartRapor select, #kartRapor textarea').forEach((el, i) => {
+    if (el.type === 'button' || el.type === 'submit') return;
+    veri.push({ i, id: el.id || '', val: el.type === 'checkbox' ? el.checked : el.value, tip: el.type });
+  });
+  localStorage.setItem('ky_son_rapor_form', JSON.stringify(veri));
+}
+  function kyFormDurumYukle() {
+  const ham = localStorage.getItem('ky_son_rapor_form');
+  if (!ham) return;
+  const veri = JSON.parse(ham);
+  const alanlar = document.querySelectorAll('#kartRapor input, #kartRapor select, #kartRapor textarea');
+  veri.forEach(item => {
+    const el = (item.id && document.getElementById(item.id)) || alanlar[item.i];
+    if (!el) return;
+    if (item.tip === 'checkbox') el.checked = !!item.val;
+    else el.value = item.val ?? '';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  if (typeof kySaatCarkBagla === 'function') kySaatCarkBagla();
+}
 </script>
 </body>
 </html>
