@@ -75,6 +75,24 @@ table.excel-birebir td {
   width: 100% !important;
   table-layout: auto;
 }
+    /* Dik Tezgah Pasoları: yazı boyutuna dokunmadan çerçeveyi ekrana sığdır */
+#dikPasoSabit {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+#dikPasoSabit table.excel-birebir {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed;
+}
+#dikPasoSabit table.excel-birebir td {
+  white-space: normal !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  padding: 4px 6px !important;
+}
     /* === KOCAER KASA VE YOLLUK RAPOR === */
 .ky-rapor-kapsayici {
   background: #fff;
@@ -405,7 +423,7 @@ table.excel-birebir td {
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-yesil" onclick="raporKaydet()">💾 Raporu Kaydet / Güncelle</button>
-      <button class="btn btn-mavi" onclick="raporPngIndir()">📸 WhatsApp PNG İndir</button>
+      <button class="btn btn-mavi" onclick="kyRaporKarePngIndir('kartRapor', 'Gunluk_Rapor')">WhatsApp PNG İndir</button>
       <button class="btn btn-koyu" onclick="raporFormTemizle()">🧹 Formu Temizle</button>
     </div>
     <div id="kayitliRaporlarAlan" style="margin-top:10px"></div>
@@ -863,7 +881,9 @@ function kyElemanPanelAcKapa(elemanListesi, hedefInputId) {
   let gecici = null;
   if (ta) {
     gecici = document.createElement("div");
-    gecici.textContent = ta.value || "";
+    gecici.innerHTML = (ta.value || "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  .replace(/\r?\n/g, "<br>");
     gecici.style.cssText =
       "white-space:pre-wrap;word-break:break-word;font:inherit;" +
       "line-height:1.5;padding:8px;min-height:90px;background:#fff;" +
