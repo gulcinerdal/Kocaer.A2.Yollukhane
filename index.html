@@ -75,6 +75,75 @@ table.excel-birebir td {
   width: 100% !important;
   table-layout: auto;
 }
+    /* === KOCAER KASA VE YOLLUK RAPOR === */
+.ky-rapor-kapsayici {
+  background: #fff;
+  color: #111827;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.ky-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #fff;
+}
+.ky-tablo th {
+  background: #b91c1c;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px 6px;
+  border: 1px solid #991b1b;
+}
+    .ky-tablo td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 5px;
+  vertical-align: middle;
+  color: #111827;
+}
+.ky-grup-satir td {
+  background: #fce7e7;
+  color: #991b1b;
+  font-weight: 700;
+  text-align: center;
+  padding: 5px;
+}
+.ky-tablo input[type="text"],
+.ky-tablo input[type="number"],
+.ky-tablo input[type="time"] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 5px 4px;
+  font-size: 12px;
+  text-align: center;
+}
+    .ky-eleman-panel {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.ky-eleman-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.ky-eleman-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 7px; border: 1px solid #cbd5e1;
+  border-radius: 4px; background: #fff; cursor: pointer;
+}
+.ky-eleman-item input { accent-color: #16a34a; width: 16px; height: 16px; }
+.ky-eleman-item.secili { background: #dcfce7; border-color: #16a34a; font-weight: 700; }
   </style>
 </head>
 <body>
